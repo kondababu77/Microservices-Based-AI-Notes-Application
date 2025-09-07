@@ -1,0 +1,46 @@
+version: "3.9"
+services:
+  mongo:
+    image: mongo:7
+    container_name: notes-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  gateway:
+    build: ./services/gateway
+    env_file:
+      - ./services/gateway/.env
+    ports:
+      - "8080:8080"
+    depends_on:
+      - notes-service
+      - ai-service
+      - mongo
+
+  notes-service:
+    build: ./services/notes-service
+    env_file:
+      - ./services/notes-service/.env
+    depends_on:
+      - mongo
+
+  ai-service:
+    build: ./services/ai-service
+    env_file:
+      - ./services/ai-service/.env
+    depends_on:
+      - mongo
+
+  client:
+    build: ./client
+    env_file:
+      - ./client/.env
+    ports:
+      - "5173:80"
+    depends_on:
+      - gateway
+
+volumes:
+  mongo-data:
